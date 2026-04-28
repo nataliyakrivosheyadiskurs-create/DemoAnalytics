@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Analytics Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%239b4dc7'/><path d='M8 22 L12 14 L16 18 L20 10 L24 22' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple:      #c06fe8;
+  --purple-dk:   #9b4dc7;
+  --purple-pale: #f5eafc;
+  --pink:        #f05490;
+  --pink-pale:   #fde8f2;
+  --bg:          #f8f5fc;
+  --card:        #ffffff;
+  --border:      #ede0f7;
+  --border-str:  #d4b4eb;
+  --txt:         #1a1030;
+  --txt-mid:     #5b4375;
+  --txt-muted:   #9b85b0;
+  --green:       #22c55e;
+  --green-pale:  #f0fdf4;
+  --red:         #ef4444;
+  --red-pale:    #fff1f2;
+  --amber:       #f59e0b;
+  --amber-pale:  #fffbeb;
+  --blue:        #3b82f6;
+  --blue-pale:   #eff6ff;
+  --sh-sm: 0 1px 4px rgba(160,90,220,.08);
+  --sh-md: 0 4px 20px rgba(160,90,220,.12);
+  --r: 16px; --r-sm: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+
+.hdr{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh-sm);}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--purple),var(--purple-dk));border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:20px;height:20px;}
+.logo-text{font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;color:var(--txt);}
+.logo-sub{font-size:10px;color:var(--txt-muted);letter-spacing:.06em;text-transform:uppercase;}
+.nav{display:flex;gap:3px;}
+.nav-btn{padding:7px 14px;border-radius:var(--r-sm);border:none;background:transparent;color:var(--txt-mid);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px;}
+.nav-btn:hover{background:var(--purple-pale);color:var(--purple-dk);}
+.nav-btn.active{background:linear-gradient(135deg,var(--purple),var(--purple-dk));color:#fff;box-shadow:0 3px 12px rgba(160,80,220,.3);}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.demo-badge{font-size:11px;color:var(--purple-dk);padding:5px 10px;background:var(--purple-pale);border-radius:7px;border:1px solid var(--border-str);font-weight:700;}
+.last-upd{font-size:11px;color:var(--txt-muted);padding:5px 10px;background:var(--purple-pale);border-radius:7px;border:1px solid var(--border);}
+.btn-refresh{padding:8px 16px;background:linear-gradient(135deg,var(--purple),var(--purple-dk));color:#fff;border:none;border-radius:var(--r-sm);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .18s;box-shadow:0 3px 12px rgba(160,80,220,.22);}
+.btn-refresh:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(160,80,220,.32);}
+
+.page{display:none;animation:fu .25s ease;}
+.page.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.content{padding:32px 28px;max-width:1440px;margin:0 auto;}
+.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);font-weight:800;margin-bottom:5px;}
+.page-title{font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.02em;margin-bottom:3px;}
+.page-sub{font-size:14px;color:var(--txt-muted);margin-bottom:32px;}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--sh-sm);transition:all .2s;position:relative;overflow:hidden;}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 var(--r) var(--r);}
+.kpi-card.kp::after{background:linear-gradient(90deg,var(--purple),#d99bf2);}
+.kpi-card.kk::after{background:linear-gradient(90deg,var(--pink),#ff8ab8);}
+.kpi-card.kg::after{background:linear-gradient(90deg,var(--green),#86efac);}
+.kpi-card.ka::after{background:linear-gradient(90deg,var(--amber),#fcd34d);}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--border-str);}
+.kpi-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:14px;}
+.kp .kpi-icon{background:var(--purple-pale);}
+.kk .kpi-icon{background:var(--pink-pale);}
+.kg .kpi-icon{background:var(--green-pale);}
+.ka .kpi-icon{background:var(--amber-pale);}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--txt-muted);font-weight:700;margin-bottom:7px;}
+.kpi-val{font-family:'Nunito',sans-serif;font-size:28px;font-weight:900;color:var(--txt);line-height:1;letter-spacing:-.02em;margin-bottom:5px;}
+.kpi-sub{font-size:12px;color:var(--txt-muted);}
+
+.sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.sec-card{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:26px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;box-shadow:var(--sh-sm);}
+.sec-card:hover{border-color:var(--purple);box-shadow:var(--sh-md);transform:translateY(-2px);}
+.sec-card:hover .sec-arr{color:var(--purple);transform:translateX(4px);}
+.sec-arr{position:absolute;top:26px;right:26px;font-size:17px;color:var(--txt-muted);transition:all .2s;}
+.sec-icon{width:48px;height:48px;border-radius:13px;background:var(--purple-pale);border:1px solid var(--border-str);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px;}
+.sec-name{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;margin-bottom:7px;}
+.sec-desc{font-size:13px;color:var(--txt-mid);line-height:1.6;}
+.badge{display:inline-block;margin-top:13px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.b-live{background:var(--green-pale);color:#16a34a;border:1px solid #bbf7d0;}
+
+.toolbar{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:var(--sh-sm);}
+.tlbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--txt-muted);font-weight:700;white-space:nowrap;}
+.tsel{padding:7px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;cursor:pointer;outline:none;min-width:170px;transition:border-color .18s;}
+.tsel:focus{border-color:var(--purple);}
+.tsep{width:1px;height:22px;background:var(--border);flex-shrink:0;}
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{padding:5px 11px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--txt-mid);font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.chip:hover{border-color:var(--purple-pale);background:var(--purple-pale);color:var(--purple-dk);}
+.chip.active{background:var(--purple-pale);border-color:var(--purple);color:var(--purple-dk);}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.btn-apply{margin-left:auto;padding:8px 20px;background:linear-gradient(135deg,var(--purple),var(--purple-dk));color:#fff;border:none;border-radius:var(--r-sm);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;box-shadow:0 3px 12px rgba(160,80,220,.22);}
+.btn-apply:hover{transform:translateY(-1px);}
+
+.slabel{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.slbar{width:3px;height:17px;border-radius:2px;}
+.slbar.p{background:linear-gradient(180deg,var(--purple),var(--purple-dk));}
+.slbar.k{background:linear-gradient(180deg,var(--pink),#ff8ab8);}
+.slbar.g{background:linear-gradient(180deg,var(--green),#86efac);}
+.sltxt{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--txt-muted);font-weight:800;}
+
+.mrow{display:grid;gap:11px;margin-bottom:22px;}
+.c7{grid-template-columns:repeat(7,1fr);}
+.c4{grid-template-columns:repeat(4,1fr);}
+.mchip{background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);padding:16px 18px;box-shadow:var(--sh-sm);transition:all .18s;}
+.mchip:hover{border-color:var(--border-str);box-shadow:var(--sh-md);}
+.mchip-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--txt-muted);font-weight:700;margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mchip-val{font-family:'Nunito',sans-serif;font-size:21px;font-weight:900;color:var(--txt);letter-spacing:-.02em;line-height:1;}
+.mchip-val.cp{color:var(--purple-dk);}
+.mchip-val.ck{color:var(--pink);}
+.mchip-val.cg{color:#16a34a;}
+.mchip-sub{font-size:11px;color:var(--txt-muted);margin-top:5px;}
+
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+.split-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-sm);}
+.split-hd{padding:13px 18px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+.split-hd.d{background:linear-gradient(90deg,rgba(192,111,232,.07),transparent);}
+.split-hd.t{background:linear-gradient(90deg,rgba(240,84,144,.07),transparent);}
+.split-dot{width:9px;height:9px;border-radius:50%;}
+.split-ttl{font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;}
+.split-body{padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.sm{text-align:center;}
+.sm-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-muted);font-weight:700;margin-bottom:5px;}
+.sm-val{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;}
+
+.funnel-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:26px;margin-bottom:22px;box-shadow:var(--sh-sm);}
+.funnel-ttl{font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;margin-bottom:24px;}
+.frow{display:flex;align-items:stretch;}
+.fstep{flex:1;}
+.finn{border:1.5px solid var(--border);border-radius:13px;padding:20px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:100%;}
+.fs1 .finn{border-color:rgba(192,111,232,.4);background:var(--purple-pale);}
+.fs2 .finn{border-color:rgba(240,84,144,.35);background:var(--pink-pale);}
+.fs3 .finn{border-color:rgba(34,197,94,.35);background:var(--green-pale);}
+.femoji{font-size:22px;}
+.fname{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--txt-muted);font-weight:800;}
+.fnum{font-family:'Nunito',sans-serif;font-size:32px;font-weight:900;line-height:1;}
+.fs1 .fnum{color:var(--purple-dk);}
+.fs2 .fnum{color:var(--pink);}
+.fs3 .fnum{color:#16a34a;}
+.fpct{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800;}
+.fs2 .fpct{background:var(--pink-pale);color:var(--pink);border:1px solid rgba(240,84,144,.3);}
+.fs3 .fpct{background:var(--green-pale);color:#16a34a;border:1px solid #bbf7d0;}
+.farr{display:flex;align-items:center;justify-content:center;width:32px;flex-shrink:0;color:var(--txt-muted);font-size:16px;align-self:center;}
+
+.tcard{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:22px;box-shadow:var(--sh-sm);}
+.thead-bar{padding:16px 22px;background:var(--purple-pale);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.thead-ttl{font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;}
+table.ct{width:100%;border-collapse:collapse;}
+.ct th{padding:11px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--txt-muted);font-weight:800;border-bottom:1px solid var(--border);background:#fafafa;}
+.ct th:not(:first-child){text-align:right;}
+.ct td{padding:13px 18px;font-size:13px;border-bottom:1px solid rgba(0,0,0,.04);vertical-align:middle;}
+.ct td:not(:first-child){text-align:right;}
+.ct tr:last-child td{border-bottom:none;font-weight:700;background:var(--purple-pale);}
+.ct tr:hover td{background:var(--bg);}
+.ct tr:last-child:hover td{background:var(--purple-pale);}
+.ppill{display:inline-flex;align-items:center;gap:7px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;}
+.pdot{width:8px;height:8px;border-radius:50%;}
+.c-good{color:#16a34a;font-weight:700;}
+.c-mid{color:var(--amber);font-weight:700;}
+.c-bad{color:var(--red);font-weight:700;}
+.c-dim{color:var(--txt-muted);}
+
+/* SETTINGS */
+.settings-wrap{max-width:720px;}
+.scard{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:18px;box-shadow:var(--sh-sm);}
+.scard-hd{padding:15px 22px;background:var(--purple-pale);border-bottom:1px solid var(--border);font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;}
+.scard-body{padding:6px 22px;}
+.sfield{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+.sfield:last-child{border-bottom:none;}
+.sfield-lbl{font-size:14px;font-weight:600;}
+.sfield-desc{font-size:12px;color:var(--txt-muted);margin-top:2px;}
+.sinput{padding:8px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;width:150px;text-align:right;outline:none;transition:border-color .18s;}
+.sinput:focus{border-color:var(--purple);background:#fff;}
+.btn-save{padding:11px 26px;background:linear-gradient(135deg,var(--purple),var(--purple-dk));color:#fff;border:none;border-radius:var(--r-sm);font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .18s;box-shadow:0 3px 12px rgba(160,80,220,.22);margin-top:6px;}
+.btn-save:hover{transform:translateY(-1px);}
+.note-box{background:var(--amber-pale);border:1px solid rgba(245,158,11,.3);border-radius:var(--r-sm);padding:12px 16px;font-size:13px;color:#92400e;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start;}
+
+/* PLAN/FACT */
+.pf-period-strip{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:20px;box-shadow:var(--sh-sm);display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.pf-strip-item{text-align:center;}
+.pf-strip-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--txt-muted);font-weight:800;margin-bottom:6px;}
+.pf-strip-val{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;line-height:1;margin-bottom:3px;}
+.pf-strip-sub{font-size:12px;color:var(--txt-muted);}
+.pf-strip-item.highlight .pf-strip-val{color:var(--purple-dk);}
+.pf-section-hd{font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--txt-mid);text-transform:uppercase;letter-spacing:.07em;margin:24px 0 12px;display:flex;align-items:center;gap:8px;}
+.pf-section-dot{width:8px;height:8px;border-radius:50%;}
+.pf-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:12px;box-shadow:var(--sh-sm);}
+.pf-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.pf-card-name{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;}
+.pf-card-status{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;}
+.st-good{background:var(--green-pale);color:#16a34a;border:1px solid #bbf7d0;}
+.st-warn{background:var(--amber-pale);color:#92400e;border:1px solid rgba(245,158,11,.3);}
+.st-bad{background:var(--red-pale);color:#dc2626;border:1px solid rgba(239,68,68,.25);}
+.st-na{background:var(--purple-pale);color:var(--purple-dk);border:1px solid var(--border-str);}
+.pf-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.pf-metric{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 14px;text-align:center;}
+.pf-metric-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-muted);font-weight:700;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pf-metric-val{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;line-height:1;}
+.pf-metric.plan .pf-metric-val{color:var(--txt-mid);}
+.pf-metric.fact .pf-metric-val{color:var(--txt);}
+.pf-metric.rem .pf-metric-val{color:var(--amber);}
+.pf-metric.pct .pf-metric-val{color:var(--purple-dk);}
+.pf-metric.need .pf-metric-val{color:var(--blue);}
+.romi-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:12px;box-shadow:var(--sh-sm);}
+.romi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.romi-name{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;}
+.romi-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.pbar-wrap{margin-top:10px;}
+.pbar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--txt-muted);margin-bottom:4px;}
+.pbar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.pbar-fill.good{background:linear-gradient(90deg,var(--green),#86efac);}
+.pbar-fill.warn{background:linear-gradient(90deg,var(--amber),#fcd34d);}
+.pbar-fill.bad{background:linear-gradient(90deg,var(--red),#fca5a5);}
+.pbar-fill.purple{background:linear-gradient(90deg,var(--purple),var(--purple-dk));}
+
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .c7{grid-template-columns:repeat(4,1fr);}
+  .pf-metrics{grid-template-columns:repeat(3,1fr);}
+  .pf-period-strip{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 15 L5 9 L9 13 L13 5 L18 15" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Demo Analytics</div>
+      <div class="logo-sub">Marketing Dashboard</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('main')" id="nav-main">🏠 Главная</button>
+    <button class="nav-btn" onclick="showPage('analytics')" id="nav-analytics">📊 Сквозная аналитика</button>
+    <button class="nav-btn" onclick="showPage('planfact')" id="nav-planfact">📋 План / Факт</button>
+    <button class="nav-btn" onclick="showPage('settings')" id="nav-settings">⚙️ Настройки</button>
+  </nav>
+  <div class="hdr-right">
+    <div class="demo-badge">✦ Demo режим</div>
+    <div class="last-upd" id="lastUpd">Данные: апрель 2026</div>
+    <button class="btn-refresh" onclick="shuffleData()">↻ Обновить данные</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="page active" id="page-main">
+  <div class="content">
+    <div class="eyebrow">Дашборд</div>
+    <div class="page-title" id="mainTitle">Апрель 2026</div>
+    <div class="page-sub">Статистика с 01.04.2026 по <span id="mainDateTo">27.04.2026</span> · данные по вчерашний день</div>
+    <div class="kpi-grid">
+      <div class="kpi-card kp"><div class="kpi-icon">💰</div><div class="kpi-lbl">Затраты на рекламу</div><div class="kpi-val" id="h-spend">$—</div><div class="kpi-sub" id="h-spend-kzt">— ₸</div></div>
+      <div class="kpi-card kk"><div class="kpi-icon">✅</div><div class="kpi-lbl">Квал. лиды</div><div class="kpi-val" id="h-qual">—</div><div class="kpi-sub" id="h-qual-sub">из — лидов</div></div>
+      <div class="kpi-card kg"><div class="kpi-icon">🎯</div><div class="kpi-lbl">Продажи</div><div class="kpi-val" id="h-sales">—</div><div class="kpi-sub" id="h-sales-sub">конверсия квал→продажа: —%</div></div>
+      <div class="kpi-card ka"><div class="kpi-icon">💎</div><div class="kpi-lbl">Выручка</div><div class="kpi-val" id="h-revenue">— ₸</div><div class="kpi-sub" id="h-romi">ROMI: —%</div></div>
+    </div>
+    <div class="eyebrow" style="margin-bottom:14px">Разделы</div>
+    <div class="sec-grid">
+      <div class="sec-card" onclick="showPage('analytics')">
+        <div class="sec-arr">→</div><div class="sec-icon">📊</div>
+        <div class="sec-name">Сквозная аналитика</div>
+        <div class="sec-desc">Лиды, квалификация, продажи, ROMI и эффективность по подрядчикам</div>
+        <span class="badge b-live">Доступно</span>
+      </div>
+      <div class="sec-card" onclick="showPage('planfact')">
+        <div class="sec-arr">→</div><div class="sec-icon">📋</div>
+        <div class="sec-name">План / Факт</div>
+        <div class="sec-desc">Сравнение плановых и фактических показателей: бюджет, лиды, продажи, ROMI</div>
+        <span class="badge b-live">Доступно</span>
+      </div>
+      <div class="sec-card" onclick="showPage('settings')">
+        <div class="sec-arr">→</div><div class="sec-icon">⚙️</div>
+        <div class="sec-name">Настройки плана</div>
+        <div class="sec-desc">Задайте цели: ROMI, бюджет, средний чек, конверсия, % квал лидов</div>
+        <span class="badge b-live">Доступно</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics">
+  <div class="content">
+    <div class="eyebrow">Аналитика</div>
+    <div class="page-title">Сквозная аналитика</div>
+    <div class="page-sub" style="margin-bottom:20px">Полная статистика рекламных кампаний с разбивкой по подрядчикам</div>
+    <div class="toolbar">
+      <span class="tlbl">Период</span>
+      <select class="tsel" id="periodSel" onchange="applyPeriod()">
+        <option value="apr2026">Апрель 2026</option>
+        <option value="mar2026">Март 2026</option>
+        <option value="feb2026">Февраль 2026</option>
+        <option value="jan2026">Январь 2026</option>
+        <option value="dec2025">Декабрь 2025</option>
+      </select>
+      <div class="tsep"></div>
+      <span class="tlbl">Блоки</span>
+      <div class="chips">
+        <button class="chip active" onclick="toggleChip(this)" data-block="base"><span class="dot"></span>Ключевые метрики</button>
+        <button class="chip active" onclick="toggleChip(this)" data-block="split"><span class="dot"></span>По подрядчикам</button>
+        <button class="chip active" onclick="toggleChip(this)" data-block="funnel"><span class="dot"></span>Воронка</button>
+        <button class="chip active" onclick="toggleChip(this)" data-block="compare"><span class="dot"></span>Сравнение</button>
+        <button class="chip" onclick="toggleChip(this)" data-block="extra"><span class="dot"></span>Доп. метрики</button>
+      </div>
+    </div>
+
+    <div id="block-base">
+      <div class="slabel"><div class="slbar p"></div><span class="sltxt">Ключевые метрики</span></div>
+      <div class="mrow c7">
+        <div class="mchip"><div class="mchip-lbl">Затраты $</div><div class="mchip-val cp" id="m-spend">$—</div><div class="mchip-sub" id="m-spend-sub">— ₸</div></div>
+        <div class="mchip"><div class="mchip-lbl">Лиды</div><div class="mchip-val" id="m-leads">—</div><div class="mchip-sub">всего</div></div>
+        <div class="mchip"><div class="mchip-lbl">Цена лида $</div><div class="mchip-val" id="m-cpl">$—</div></div>
+        <div class="mchip"><div class="mchip-lbl">Квал лиды</div><div class="mchip-val ck" id="m-qual">—</div><div class="mchip-sub" id="m-qpct">—% квала</div></div>
+        <div class="mchip"><div class="mchip-lbl">Цена квал $</div><div class="mchip-val" id="m-cpql">$—</div></div>
+        <div class="mchip"><div class="mchip-lbl">Продажи</div><div class="mchip-val cg" id="m-sales">—</div><div class="mchip-sub" id="m-conv">конв. —%</div></div>
+        <div class="mchip"><div class="mchip-lbl">Выручка</div><div class="mchip-val" id="m-revenue">— ₸</div><div class="mchip-sub" id="m-romi">ROMI: —%</div></div>
+      </div>
+    </div>
+
+    <div id="block-extra" style="display:none">
+      <div class="slabel"><div class="slbar k"></div><span class="sltxt">Дополнительно</span></div>
+      <div class="mrow c4">
+        <div class="mchip"><div class="mchip-lbl">Средний чек ₸</div><div class="mchip-val" id="m-avg">— ₸</div></div>
+        <div class="mchip"><div class="mchip-lbl">Затраты ₸</div><div class="mchip-val" id="m-spend-kzt">— ₸</div></div>
+        <div class="mchip"><div class="mchip-lbl">% квалификации</div><div class="mchip-val" id="m-qpct2">—%</div></div>
+        <div class="mchip"><div class="mchip-lbl">Цена квал ₸</div><div class="mchip-val" id="m-cpql-kzt">— ₸</div></div>
+      </div>
+    </div>
+
+    <div id="block-split">
+      <div class="slabel"><div class="slbar k"></div><span class="sltxt">По подрядчикам</span></div>
+      <div class="split-grid">
+        <div class="split-card">
+          <div class="split-hd d"><div class="split-dot" style="background:var(--purple)"></div><div class="split-ttl">Подрядчик A</div></div>
+          <div class="split-body">
+            <div class="sm"><div class="sm-lbl">Затраты $</div><div class="sm-val" id="d-spend">—</div></div>
+            <div class="sm"><div class="sm-lbl">Лиды</div><div class="sm-val" id="d-leads">—</div></div>
+            <div class="sm"><div class="sm-lbl">Квал лиды</div><div class="sm-val" id="d-qual">—</div></div>
+            <div class="sm"><div class="sm-lbl">Цена лида $</div><div class="sm-val" id="d-cpl">—</div></div>
+            <div class="sm"><div class="sm-lbl">Цена квал $</div><div class="sm-val" id="d-cpql">—</div></div>
+            <div class="sm"><div class="sm-lbl">% квала</div><div class="sm-val" id="d-qpct">—</div></div>
+          </div>
+        </div>
+        <div class="split-card">
+          <div class="split-hd t"><div class="split-dot" style="background:var(--pink)"></div><div class="split-ttl">Подрядчик B</div></div>
+          <div class="split-body">
+            <div class="sm"><div class="sm-lbl">Затраты $</div><div class="sm-val" id="t-spend">—</div></div>
+            <div class="sm"><div class="sm-lbl">Лиды</div><div class="sm-val" id="t-leads">—</div></div>
+            <div class="sm"><div class="sm-lbl">Квал лиды</div><div class="sm-val" id="t-qual">—</div></div>
+            <div class="sm"><div class="sm-lbl">Цена лида $</div><div class="sm-val" id="t-cpl">—</div></div>
+            <div class="sm"><div class="sm-lbl">Цена квал $</div><div class="sm-val" id="t-cpql">—</div></div>
+            <div class="sm"><div class="sm-lbl">% квала</div><div class="sm-val" id="t-qpct">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="block-funnel">
+      <div class="funnel-card">
+        <div class="funnel-ttl">📐 Воронка конверсий</div>
+        <div class="frow">
+          <div class="fstep fs1"><div class="finn"><div class="femoji">📥</div><div class="fname">Лиды</div><div class="fnum" id="f-leads">—</div></div></div>
+          <div class="farr">→</div>
+          <div class="fstep fs2"><div class="finn"><div class="femoji">✅</div><div class="fname">Квал лиды</div><div class="fnum" id="f-qual">—</div><div class="fpct" id="f-qpct">—%</div></div></div>
+          <div class="farr">→</div>
+          <div class="fstep fs3"><div class="finn"><div class="femoji">🏆</div><div class="fname">Продажи</div><div class="fnum" id="f-sales">—</div><div class="fpct" id="f-spct">—%</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="block-compare">
+      <div class="tcard">
+        <div class="thead-bar"><span style="font-size:15px">⚖️</span><div class="thead-ttl">Сравнение подрядчиков</div></div>
+        <table class="ct">
+          <thead><tr><th>Подрядчик</th><th>Лиды</th><th>Квал лиды</th><th>% квала</th><th>Затраты $</th><th>Цена лида $</th><th>Цена квал $</th></tr></thead>
+          <tbody>
+            <tr><td><div class="ppill"><div class="pdot" style="background:var(--purple)"></div>Подрядчик A</div></td><td id="ct-d-leads">—</td><td id="ct-d-qual">—</td><td id="ct-d-qpct">—</td><td id="ct-d-spend">—</td><td id="ct-d-cpl">—</td><td id="ct-d-cpql">—</td></tr>
+            <tr><td><div class="ppill"><div class="pdot" style="background:var(--pink)"></div>Подрядчик B</div></td><td id="ct-t-leads">—</td><td id="ct-t-qual">—</td><td id="ct-t-qpct">—</td><td id="ct-t-spend">—</td><td id="ct-t-cpl">—</td><td id="ct-t-cpql">—</td></tr>
+            <tr><td><div class="ppill">Итого</div></td><td id="ct-total-leads">—</td><td id="ct-total-qual">—</td><td id="ct-total-qpct">—</td><td id="ct-total-spend">—</td><td id="ct-total-cpl">—</td><td id="ct-total-cpql">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAN/FACT -->
+<div class="page" id="page-planfact">
+  <div class="content">
+    <div class="eyebrow">Отчётность</div>
+    <div class="page-title">План / Факт</div>
+    <div class="page-sub" style="margin-bottom:18px">Сравнение плановых и фактических показателей</div>
+
+    <div class="pf-period-strip">
+      <div class="pf-strip-item highlight">
+        <div class="pf-strip-lbl">Осталось дней</div>
+        <div class="pf-strip-val" id="pf-days-left">3</div>
+        <div class="pf-strip-sub">из 30 дней в месяце</div>
+      </div>
+      <div class="pf-strip-item">
+        <div class="pf-strip-lbl">Период выполнен</div>
+        <div class="pf-strip-val" id="pf-period-pct">90%</div>
+        <div class="pf-strip-sub">01.04 — 30.04</div>
+      </div>
+      <div class="pf-strip-item">
+        <div class="pf-strip-lbl">План продаж на день</div>
+        <div class="pf-strip-val" id="pf-sales-per-day">—</div>
+        <div class="pf-strip-sub">продаж / день</div>
+      </div>
+      <div class="pf-strip-item">
+        <div class="pf-strip-lbl">План лидов на день</div>
+        <div class="pf-strip-val" id="pf-leads-per-day">—</div>
+        <div class="pf-strip-sub">лидов / день</div>
+      </div>
+    </div>
+
+    <div class="pf-section-hd"><div class="pf-section-dot" style="background:var(--green)"></div>Отдел продаж</div>
+
+    <div class="romi-card">
+      <div class="romi-top"><div class="romi-name">📈 ROMI</div><div class="pf-card-status" id="romi-status">—</div></div>
+      <div class="romi-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">Цель ROMI</div><div class="pf-metric-val" id="pf-romi-plan">—%</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Факт ROMI</div><div class="pf-metric-val" id="pf-romi-fact">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Отклонение</div><div class="pf-metric-val" id="pf-romi-delta">—</div></div>
+      </div>
+    </div>
+
+    <div class="pf-card">
+      <div class="pf-card-top"><div class="pf-card-name">💰 Выручка с рекламы</div><div class="pf-card-status" id="pf-rev-status">—</div></div>
+      <div class="pf-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">План ₸</div><div class="pf-metric-val" id="pf-rev-plan">—</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Факт ₸</div><div class="pf-metric-val" id="pf-rev-fact">—</div></div>
+        <div class="pf-metric rem"><div class="pf-metric-lbl">Осталось ₸</div><div class="pf-metric-val" id="pf-rev-rem">—</div></div>
+        <div class="pf-metric pct"><div class="pf-metric-lbl">Выполнено</div><div class="pf-metric-val" id="pf-rev-pct">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Надо за период</div><div class="pf-metric-val" id="pf-rev-need">—%</div></div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-labels"><span id="pf-rev-pbar-l">0%</span><span>100%</span></div><div class="pbar"><div class="pbar-fill purple" id="pf-rev-pbar" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="pf-card">
+      <div class="pf-card-top"><div class="pf-card-name">🎯 Количество продаж</div><div class="pf-card-status" id="pf-sales-status">—</div></div>
+      <div class="pf-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">План</div><div class="pf-metric-val" id="pf-sales-plan">—</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Факт</div><div class="pf-metric-val" id="pf-sales-fact">—</div></div>
+        <div class="pf-metric rem"><div class="pf-metric-lbl">Осталось</div><div class="pf-metric-val" id="pf-sales-rem">—</div></div>
+        <div class="pf-metric pct"><div class="pf-metric-lbl">Выполнено</div><div class="pf-metric-val" id="pf-sales-pct">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Надо за период</div><div class="pf-metric-val" id="pf-sales-need">—%</div></div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-labels"><span id="pf-sales-pbar-l">0%</span><span>100%</span></div><div class="pbar"><div class="pbar-fill purple" id="pf-sales-pbar" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="pf-section-hd"><div class="pf-section-dot" style="background:var(--purple)"></div>Отдел маркетинга</div>
+
+    <div class="pf-card">
+      <div class="pf-card-top"><div class="pf-card-name">💸 Рекламный бюджет</div><div class="pf-card-status" id="pf-bud-status">—</div></div>
+      <div class="pf-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">План $</div><div class="pf-metric-val" id="pf-bud-plan">—</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Потрачено $</div><div class="pf-metric-val" id="pf-bud-fact">—</div></div>
+        <div class="pf-metric rem"><div class="pf-metric-lbl">Остаток $</div><div class="pf-metric-val" id="pf-bud-rem">—</div></div>
+        <div class="pf-metric pct"><div class="pf-metric-lbl">Использовано</div><div class="pf-metric-val" id="pf-bud-pct">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Ожидаемый %</div><div class="pf-metric-val" id="pf-bud-need">—%</div></div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-labels"><span id="pf-bud-pbar-l">0%</span><span>100%</span></div><div class="pbar"><div class="pbar-fill purple" id="pf-bud-pbar" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="pf-card">
+      <div class="pf-card-top"><div class="pf-card-name">📥 Количество лидов</div><div class="pf-card-status" id="pf-leads-status">—</div></div>
+      <div class="pf-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">План</div><div class="pf-metric-val" id="pf-leads-plan">—</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Факт</div><div class="pf-metric-val" id="pf-leads-fact">—</div></div>
+        <div class="pf-metric rem"><div class="pf-metric-lbl">Осталось</div><div class="pf-metric-val" id="pf-leads-rem">—</div></div>
+        <div class="pf-metric pct"><div class="pf-metric-lbl">Выполнено</div><div class="pf-metric-val" id="pf-leads-pct">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Надо за период</div><div class="pf-metric-val" id="pf-leads-need">—%</div></div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-labels"><span id="pf-leads-pbar-l">0%</span><span>100%</span></div><div class="pbar"><div class="pbar-fill purple" id="pf-leads-pbar" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="pf-card">
+      <div class="pf-card-top"><div class="pf-card-name">✅ Квалифицированные лиды</div><div class="pf-card-status" id="pf-ql-status">—</div></div>
+      <div class="pf-metrics">
+        <div class="pf-metric plan"><div class="pf-metric-lbl">План</div><div class="pf-metric-val" id="pf-ql-plan">—</div></div>
+        <div class="pf-metric fact"><div class="pf-metric-lbl">Факт</div><div class="pf-metric-val" id="pf-ql-fact">—</div></div>
+        <div class="pf-metric rem"><div class="pf-metric-lbl">Осталось</div><div class="pf-metric-val" id="pf-ql-rem">—</div></div>
+        <div class="pf-metric pct"><div class="pf-metric-lbl">Выполнено</div><div class="pf-metric-val" id="pf-ql-pct">—%</div></div>
+        <div class="pf-metric need"><div class="pf-metric-lbl">Надо за период</div><div class="pf-metric-val" id="pf-ql-need">—%</div></div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-labels"><span id="pf-ql-pbar-l">0%</span><span>100%</span></div><div class="pbar"><div class="pbar-fill purple" id="pf-ql-pbar" style="width:0%"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="content">
+    <div class="eyebrow">Настройки</div>
+    <div class="page-title">Плановые показатели</div>
+    <div class="page-sub">Задайте цели для выбранного месяца. Остальные плановые значения рассчитаются автоматически.</div>
+    <div class="settings-wrap">
+      <div class="note-box">ℹ️ <span>В demo-режиме настройки сохраняются локально в браузере и применяются сразу.</span></div>
+      <div class="scard">
+        <div class="scard-hd">✏️ Вводится вручную</div>
+        <div class="scard-body">
+          <div class="sfield">
+            <div><div class="sfield-lbl">План отдела продаж (₸)</div><div class="sfield-desc">Плановая выручка с рекламного трафика за месяц</div></div>
+            <input class="sinput" type="number" id="s-budget" placeholder="39000000" oninput="updateAutoCalc()">
+          </div>
+          <div class="sfield">
+            <div><div class="sfield-lbl">Цель ROMI (%)</div><div class="sfield-desc">Целевой показатель рентабельности рекламы</div></div>
+            <input class="sinput" type="number" id="s-romi" placeholder="350" oninput="updateAutoCalc()">
+          </div>
+          <div class="sfield">
+            <div><div class="sfield-lbl">Плановый средний чек (₸)</div><div class="sfield-desc">Ожидаемая средняя сумма сделки</div></div>
+            <input class="sinput" type="number" id="s-avg" placeholder="190000" oninput="updateAutoCalc()">
+          </div>
+          <div class="sfield">
+            <div><div class="sfield-lbl">Конверсия в продажу (%)</div><div class="sfield-desc">Плановый % конверсии квал лида в продажу</div></div>
+            <input class="sinput" type="number" id="s-conv" placeholder="20" oninput="updateAutoCalc()">
+          </div>
+          <div class="sfield">
+            <div><div class="sfield-lbl">Процент квал. лидов (%)</div><div class="sfield-desc">Плановая доля квалифицированных заявок</div></div>
+            <input class="sinput" type="number" id="s-qpct" placeholder="25" oninput="updateAutoCalc()">
+          </div>
+          <div class="sfield">
+            <div><div class="sfield-lbl">Курс USD / ₸</div><div class="sfield-desc">Используется для пересчёта</div></div>
+            <input class="sinput" type="number" id="s-rate" placeholder="510" oninput="updateAutoCalc()">
+          </div>
+        </div>
+      </div>
+      <div class="scard">
+        <div class="scard-hd">🧮 Рассчитывается автоматически</div>
+        <div class="scard-body">
+          <div class="sfield"><div><div class="sfield-lbl">Плановый рекламный бюджет ($)</div><div class="sfield-desc">Выручка ÷ Курс ÷ (1 + ROMI/100)</div></div><div class="sinput" id="auto-budget" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">$—</div></div>
+          <div class="sfield"><div><div class="sfield-lbl">Плановое кол-во продаж</div><div class="sfield-desc">Выручка ÷ Средний чек</div></div><div class="sinput" id="auto-sales" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">—</div></div>
+          <div class="sfield"><div><div class="sfield-lbl">Плановое кол-во квал лидов</div><div class="sfield-desc">Продажи ÷ Конверсия</div></div><div class="sinput" id="auto-qual" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">—</div></div>
+          <div class="sfield"><div><div class="sfield-lbl">Плановое кол-во лидов</div><div class="sfield-desc">Квал лиды ÷ % квала</div></div><div class="sinput" id="auto-leads" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">—</div></div>
+          <div class="sfield"><div><div class="sfield-lbl">Плановая цена лида ($)</div><div class="sfield-desc">Бюджет $ ÷ Лиды</div></div><div class="sinput" id="auto-cpl" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">$—</div></div>
+          <div class="sfield"><div><div class="sfield-lbl">Плановая цена квал лида ($)</div><div class="sfield-desc">Бюджет $ ÷ Квал лиды</div></div><div class="sinput" id="auto-cpql" style="display:flex;align-items:center;justify-content:flex-end;background:var(--purple-pale);color:var(--purple-dk);cursor:default">$—</div></div>
+        </div>
+      </div>
+      <button class="btn-save" onclick="applyPlan()">💾 Применить план</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DEMO DATA — реалистичные данные по периодам
+// ============================================================
+const DEMO_PERIODS = {
+  apr2026: { label:'Апрель 2026', dateFrom:'01.04.2026', dateTo:'27.04.2026',
+    total_leads:312, total_qual:81, diskurs_spend:4820, diskurs_leads:198, temirlan_spend:2310, temirlan_leads:114,
+    temirlan_qual:29, sales:17, revenue:33150000, rate:510, temirlan_active:true },
+  mar2026: { label:'Март 2026', dateFrom:'01.03.2026', dateTo:'31.03.2026',
+    total_leads:287, total_qual:74, diskurs_spend:4650, diskurs_leads:182, temirlan_spend:2190, temirlan_leads:105,
+    temirlan_qual:24, sales:15, revenue:29700000, rate:510, temirlan_active:true },
+  feb2026: { label:'Февраль 2026', dateFrom:'01.02.2026', dateTo:'28.02.2026',
+    total_leads:251, total_qual:63, diskurs_spend:4280, diskurs_leads:165, temirlan_spend:1960, temirlan_leads:86,
+    temirlan_qual:18, sales:12, revenue:24600000, rate:510, temirlan_active:true },
+  jan2026: { label:'Январь 2026', dateFrom:'01.01.2026', dateTo:'31.01.2026',
+    total_leads:198, total_qual:47, diskurs_spend:3740, diskurs_leads:198, temirlan_spend:0, temirlan_leads:0,
+    temirlan_qual:0, sales:9, revenue:18270000, rate:510, temirlan_active:false },
+  dec2025: { label:'Декабрь 2025', dateFrom:'01.12.2025', dateTo:'31.12.2025',
+    total_leads:224, total_qual:55, diskurs_spend:4100, diskurs_leads:224, temirlan_spend:0, temirlan_leads:0,
+    temirlan_qual:0, sales:11, revenue:21450000, rate:505, temirlan_active:false },
+};
+
+// Плановые показатели — дефолтные
+let PLAN = { budget: 39000000, romi: 350, avg_check: 195000, conv: 21, qpct: 26, rate: 510 };
+
+let currentPeriodKey = 'apr2026';
+let RATE = 510;
+
+// ============================================================
+// ФОРМАТТЕРЫ
+// ============================================================
+const E = id => document.getElementById(id);
+const set = (id, v) => { const e = E(id); if(e) e.textContent = v; };
+const fmt = {
+  usd:  v => v > 0 ? '$' + Math.round(v).toLocaleString('ru') : '$—',
+  kzt:  v => v > 0 ? Math.round(v).toLocaleString('ru') + ' ₸' : '— ₸',
+  num:  v => v > 0 ? Math.round(v).toLocaleString('ru') : '—',
+  pct:  v => v > 0 ? v.toFixed(1) + '%' : '—%',
+  pct1: v => !isNaN(v) ? v.toFixed(1) + '%' : '—%',
+};
+
+// ============================================================
+// РАСЧЁТ МЕТРИК
+// ============================================================
+function calcMetrics(raw) {
+  const rate = raw.rate || RATE;
+  const fn  = (a,b) => b > 0 ? a/b : 0;
+  const pct = (a,b) => b > 0 ? (a/b)*100 : 0;
+
+  const tl = raw.total_leads, tq = raw.total_qual, ts = raw.total_spend || (raw.diskurs_spend + (raw.temirlan_spend||0));
+  const ds = raw.diskurs_spend, dl = raw.diskurs_leads;
+  const ta = raw.temirlan_active, ts2 = ta ? raw.temirlan_spend : 0;
+  const tl2 = ta ? raw.temirlan_leads : 0, tq2 = ta ? raw.temirlan_qual : 0;
+  const dq = tq - tq2;
+  const s = raw.sales, r = raw.revenue;
+  const total_spend = ds + ts2;
+
+  return {
+    total_spend, total_leads:tl, total_qual:tq, sales:s, revenue:r,
+    diskurs_spend:ds, diskurs_leads:dl, diskurs_qual:dq,
+    temirlan_spend:ts2, temirlan_leads:tl2, temirlan_qual:tq2,
+    cpl:     fn(total_spend, tl),
+    cpql:    fn(total_spend, tq),
+    d_cpl:   fn(ds, dl),
+    d_cpql:  fn(ds, dq),
+    t_cpl:   fn(ts2, tl2),
+    t_cpql:  fn(ts2, tq2),
+    qpct:    pct(tq, tl),
+    d_qpct:  pct(dq, dl),
+    t_qpct:  pct(tq2, tl2),
+    conv:    pct(s, tq),
+    avg:     fn(r, s),
+    romi:    total_spend > 0 ? ((r - total_spend*rate) / (total_spend*rate))*100 : 0,
+    temirlan_active: ta, rate,
+  };
+}
+
+// ============================================================
+// РЕНДЕР
+// ============================================================
+function render(raw) {
+  RATE = raw.rate || 510;
+  const m = calcMetrics(raw);
+
+  // Header KPIs
+  set('mainTitle',   raw.label);
+  set('mainDateTo',  raw.dateTo);
+  set('h-spend',     fmt.usd(m.total_spend));
+  set('h-spend-kzt', fmt.kzt(m.total_spend * RATE));
+  set('h-qual',      fmt.num(m.total_qual));
+  set('h-qual-sub',  `из ${fmt.num(m.total_leads)} лидов`);
+  set('h-sales',     fmt.num(m.sales));
+  set('h-sales-sub', `конверсия квал→продажа: ${fmt.pct(m.conv)}`);
+  set('h-revenue',   fmt.kzt(m.revenue));
+  set('h-romi',      `ROMI: ${fmt.pct(m.romi)}`);
+
+  // Analytics
+  set('m-spend',     fmt.usd(m.total_spend));
+  set('m-spend-sub', fmt.kzt(m.total_spend * RATE));
+  set('m-leads',     fmt.num(m.total_leads));
+  set('m-cpl',       fmt.usd(m.cpl));
+  set('m-qual',      fmt.num(m.total_qual));
+  set('m-qpct',      fmt.pct(m.qpct) + ' квала');
+  set('m-cpql',      fmt.usd(m.cpql));
+  set('m-sales',     fmt.num(m.sales));
+  set('m-conv',      `конв. ${fmt.pct(m.conv)}`);
+  set('m-revenue',   fmt.kzt(m.revenue));
+  set('m-romi',      `ROMI: ${fmt.pct(m.romi)}`);
+  set('m-avg',       fmt.kzt(m.avg));
+  set('m-spend-kzt', fmt.kzt(m.total_spend * RATE));
+  set('m-qpct2',     fmt.pct(m.qpct));
+  set('m-cpql-kzt',  fmt.kzt(m.cpql * RATE));
+
+  // Split A
+  set('d-spend', fmt.usd(m.diskurs_spend));
+  set('d-leads', fmt.num(m.diskurs_leads));
+  set('d-qual',  fmt.num(m.diskurs_qual));
+  set('d-cpl',   fmt.usd(m.d_cpl));
+  set('d-cpql',  fmt.usd(m.d_cpql));
+  set('d-qpct',  fmt.pct(m.d_qpct));
+
+  // Split B
+  const tIds = ['t-spend','t-leads','t-qual','t-cpl','t-cpql','t-qpct'];
+  if (m.temirlan_active) {
+    set('t-spend', fmt.usd(m.temirlan_spend));
+    set('t-leads', fmt.num(m.temirlan_leads));
+    set('t-qual',  fmt.num(m.temirlan_qual));
+    set('t-cpl',   fmt.usd(m.t_cpl));
+    set('t-cpql',  fmt.usd(m.t_cpql));
+    set('t-qpct',  fmt.pct(m.t_qpct));
+    tIds.forEach(id => { const e = E(id); if(e){ e.style.color=''; } });
+  } else {
+    tIds.forEach(id => { const e = E(id); if(e){ e.textContent='—'; e.style.color='var(--txt-muted)'; } });
+  }
+
+  // Funnel
+  set('f-leads', fmt.num(m.total_leads));
+  set('f-qual',  fmt.num(m.total_qual));
+  set('f-qpct',  fmt.pct(m.qpct) + ' квала');
+  set('f-sales', fmt.num(m.sales));
+  set('f-spct',  fmt.pct(m.conv) + ' из квала');
+
+  // Compare table
+  set('ct-d-leads', fmt.num(m.diskurs_leads));
+  set('ct-d-qual',  fmt.num(m.diskurs_qual));
+  colorCell('ct-d-qpct',  fmt.pct(m.d_qpct),  m.d_qpct,  25, 15);
+  set('ct-d-spend', fmt.usd(m.diskurs_spend));
+  set('ct-d-cpl',   fmt.usd(m.d_cpl));
+  colorCell('ct-d-cpql',  fmt.usd(m.d_cpql),  -m.d_cpql, -100, -60);
+
+  if (m.temirlan_active) {
+    set('ct-t-leads', fmt.num(m.temirlan_leads));
+    set('ct-t-qual',  fmt.num(m.temirlan_qual));
+    colorCell('ct-t-qpct', fmt.pct(m.t_qpct), m.t_qpct, 25, 15);
+    set('ct-t-spend', fmt.usd(m.temirlan_spend));
+    set('ct-t-cpl',   fmt.usd(m.t_cpl));
+    colorCell('ct-t-cpql', fmt.usd(m.t_cpql), -m.t_cpql, -100, -60);
+  } else {
+    ['ct-t-leads','ct-t-qual','ct-t-qpct','ct-t-spend','ct-t-cpl','ct-t-cpql']
+      .forEach(id => { const e = E(id); if(e){ e.textContent='—'; e.className='c-dim'; } });
+  }
+  set('ct-total-leads', fmt.num(m.total_leads));
+  set('ct-total-qual',  fmt.num(m.total_qual));
+  set('ct-total-qpct',  fmt.pct(m.qpct));
+  set('ct-total-spend', fmt.usd(m.total_spend));
+  set('ct-total-cpl',   fmt.usd(m.cpl));
+  set('ct-total-cpql',  fmt.usd(m.cpql));
+
+  // Plan/Fact
+  renderPlanFact(m);
+
+  E('lastUpd').textContent = `Данные: ${raw.label}`;
+}
+
+function colorCell(id, val, metric, good, mid) {
+  const e = E(id); if(!e) return;
+  e.textContent = val;
+  e.className = metric >= good ? 'c-good' : metric >= mid ? 'c-mid' : 'c-bad';
+}
+
+// ============================================================
+// ПЛАН/ФАКТ
+// ============================================================
+function computePlan(p) {
+  const rate = p.rate || RATE;
+  const revenue = p.budget || 0, romi = p.romi || 0;
+  const avg = p.avg_check || 0, conv = p.conv || 0, qpct = p.qpct || 0;
+  const adBudget = (romi > 0 && rate > 0) ? revenue / rate / (1 + romi/100) : 0;
+  const sales = avg > 0 ? revenue / avg : 0;
+  const qual  = conv > 0 ? sales / (conv/100) : 0;
+  const leads = qpct > 0 ? qual / (qpct/100) : 0;
+  return { revenue, adBudget, sales, qual, leads,
+           cpl: leads > 0 ? adBudget/leads : 0,
+           cpql: qual > 0 ? adBudget/qual : 0 };
+}
+
+function renderPlanFact(m) {
+  const p = computePlan(PLAN);
+  const periodPct = 90; // для апреля 2026: 27 из 30 дней = 90%
+  const daysInMonth = 30, daysPassed = 27, daysLeft = 3;
+
+  set('pf-days-left',    daysLeft);
+  set('pf-period-pct',   periodPct + '%');
+  set('pf-sales-per-day', p.sales > 0 ? (p.sales/daysInMonth).toFixed(1) : '—');
+  set('pf-leads-per-day', p.leads > 0 ? Math.round(p.leads/daysInMonth) : '—');
+
+  const applyStatus = (id, cls, text) => {
+    const e = E(id); if(!e) return;
+    e.textContent = text; e.className = 'pf-card-status ' + cls;
+  };
+  const progBar = (barId, lblId, pct) => {
+    const c = Math.min(pct, 100);
+    const b = E(barId); if(b){ b.style.width = c + '%'; b.className = 'pbar-fill ' + (pct>=90?'good':pct>=60?'warn':'bad'); }
+    const l = E(lblId); if(l) l.textContent = pct.toFixed(0) + '%';
+  };
+  const needPct = (factPct) => {
+    const rem = 100 - factPct, remP = 100 - periodPct;
+    return remP <= 0 ? 0 : (rem/remP)*100;
+  };
+  const statusTag = (factPct) => {
+    if (factPct >= 95) return ['st-good','✓ В плане'];
+    if (factPct >= periodPct - 10) return ['st-warn','⚠ Отстаём'];
+    return ['st-bad','✗ Сильно отстаём'];
+  };
+
+  // ROMI
+  const romiDelta = m.romi - PLAN.romi;
+  set('pf-romi-plan',  fmt.pct1(PLAN.romi));
+  set('pf-romi-fact',  fmt.pct1(m.romi));
+  set('pf-romi-delta', (romiDelta >= 0 ? '+' : '') + romiDelta.toFixed(1) + '%');
+  applyStatus('romi-status', m.romi >= PLAN.romi ? 'st-good' : m.romi >= PLAN.romi*0.8 ? 'st-warn' : 'st-bad',
+    m.romi >= PLAN.romi ? '✓ Цель достигнута' : m.romi >= PLAN.romi*0.8 ? '⚠ Близко к цели' : '✗ Ниже цели');
+
+  // Revenue
+  set('pf-rev-fact', fmt.kzt(m.revenue));
+  if (p.revenue > 0) {
+    const pct = (m.revenue/p.revenue)*100;
+    set('pf-rev-plan', fmt.kzt(p.revenue));
+    set('pf-rev-rem',  fmt.kzt(Math.max(p.revenue-m.revenue, 0)));
+    set('pf-rev-pct',  pct.toFixed(1)+'%');
+    set('pf-rev-need', needPct(pct).toFixed(0)+'%');
+    applyStatus('pf-rev-status', ...statusTag(pct));
+    progBar('pf-rev-pbar','pf-rev-pbar-l', pct);
+  }
+
+  // Sales
+  set('pf-sales-fact', fmt.num(m.sales));
+  if (p.sales > 0) {
+    const pct = (m.sales/p.sales)*100;
+    set('pf-sales-plan', fmt.num(Math.round(p.sales)));
+    set('pf-sales-rem',  fmt.num(Math.max(Math.round(p.sales)-m.sales, 0)));
+    set('pf-sales-pct',  pct.toFixed(1)+'%');
+    set('pf-sales-need', needPct(pct).toFixed(0)+'%');
+    applyStatus('pf-sales-status', ...statusTag(pct));
+    progBar('pf-sales-pbar','pf-sales-pbar-l', pct);
+  }
+
+  // Budget
+  set('pf-bud-fact', fmt.usd(m.total_spend));
+  if (p.adBudget > 0) {
+    const pct = (m.total_spend/p.adBudget)*100;
+    const diff = Math.abs(pct - periodPct);
+    set('pf-bud-plan', fmt.usd(p.adBudget));
+    set('pf-bud-rem',  fmt.usd(Math.max(p.adBudget-m.total_spend, 0)));
+    set('pf-bud-pct',  pct.toFixed(1)+'%');
+    set('pf-bud-need', periodPct+'%');
+    applyStatus('pf-bud-status', diff<=15?'st-good':pct>periodPct+15?'st-warn':'st-warn',
+      diff<=15?'✓ В пределах нормы':pct>periodPct+15?'⚠ Перерасход':'⚠ Недорасход');
+    progBar('pf-bud-pbar','pf-bud-pbar-l', pct);
+  }
+
+  // Leads
+  set('pf-leads-fact', fmt.num(m.total_leads));
+  if (p.leads > 0) {
+    const pct = (m.total_leads/p.leads)*100;
+    set('pf-leads-plan', fmt.num(Math.round(p.leads)));
+    set('pf-leads-rem',  fmt.num(Math.max(Math.round(p.leads)-m.total_leads, 0)));
+    set('pf-leads-pct',  pct.toFixed(1)+'%');
+    set('pf-leads-need', needPct(pct).toFixed(0)+'%');
+    applyStatus('pf-leads-status', ...statusTag(pct));
+    progBar('pf-leads-pbar','pf-leads-pbar-l', pct);
+  }
+
+  // Qual leads
+  set('pf-ql-fact', fmt.num(m.total_qual));
+  if (p.qual > 0) {
+    const pct = (m.total_qual/p.qual)*100;
+    set('pf-ql-plan', fmt.num(Math.round(p.qual)));
+    set('pf-ql-rem',  fmt.num(Math.max(Math.round(p.qual)-m.total_qual, 0)));
+    set('pf-ql-pct',  pct.toFixed(1)+'%');
+    set('pf-ql-need', needPct(pct).toFixed(0)+'%');
+    applyStatus('pf-ql-status', ...statusTag(pct));
+    progBar('pf-ql-pbar','pf-ql-pbar-l', pct);
+  }
+}
+
+// ============================================================
+// НАСТРОЙКИ
+// ============================================================
+function updateAutoCalc() {
+  PLAN = {
+    budget:    parseFloat(E('s-budget').value) || 39000000,
+    romi:      parseFloat(E('s-romi').value)   || 350,
+    avg_check: parseFloat(E('s-avg').value)    || 195000,
+    conv:      parseFloat(E('s-conv').value)   || 21,
+    qpct:      parseFloat(E('s-qpct').value)   || 26,
+    rate:      parseFloat(E('s-rate').value)   || 510,
+  };
+  RATE = PLAN.rate;
+  const p = computePlan(PLAN);
+  E('auto-budget').textContent = p.adBudget > 0 ? fmt.usd(p.adBudget) : '$—';
+  E('auto-sales').textContent  = p.sales  > 0 ? Math.round(p.sales) : '—';
+  E('auto-qual').textContent   = p.qual   > 0 ? Math.round(p.qual)  : '—';
+  E('auto-leads').textContent  = p.leads  > 0 ? Math.round(p.leads) : '—';
+  E('auto-cpl').textContent    = p.cpl    > 0 ? fmt.usd(p.cpl)      : '$—';
+  E('auto-cpql').textContent   = p.cpql   > 0 ? fmt.usd(p.cpql)     : '$—';
+}
+
+function applyPlan() {
+  updateAutoCalc();
+  render(DEMO_PERIODS[currentPeriodKey]);
+  const btn = document.querySelector('.btn-save');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✓ Применено!';
+  btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+  setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 1800);
+}
+
+// ============================================================
+// НАВИГАЦИЯ
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  E('page-' + name).classList.add('active');
+  E('nav-'  + name).classList.add('active');
+}
+
+function toggleChip(btn) {
+  btn.classList.toggle('active');
+  const block = E('block-' + btn.dataset.block);
+  if(block) block.style.display = btn.classList.contains('active') ? 'block' : 'none';
+}
+
+function applyPeriod() {
+  currentPeriodKey = E('periodSel').value;
+  render(DEMO_PERIODS[currentPeriodKey]);
+}
+
+// Кнопка "Обновить данные" — лёгкий шаффл ±3% для реалистичности
+function shuffleData() {
+  const base = DEMO_PERIODS[currentPeriodKey];
+  const jitter = v => Math.round(v * (1 + (Math.random()-0.5)*0.06));
+  const jitterF = v => Math.round(v * (1 + (Math.random()-0.5)*0.04) * 100) / 100;
+  const shuffled = { ...base,
+    total_leads:    jitter(base.total_leads),
+    total_qual:     jitter(base.total_qual),
+    diskurs_spend:  jitterF(base.diskurs_spend),
+    diskurs_leads:  jitter(base.diskurs_leads),
+    temirlan_spend: jitterF(base.temirlan_spend),
+    temirlan_leads: jitter(base.temirlan_leads),
+    temirlan_qual:  jitter(base.temirlan_qual),
+    sales:          jitter(base.sales),
+    revenue:        jitter(base.revenue),
+  };
+  render(shuffled);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  // Заполняем поля настроек дефолтными значениями
+  E('s-budget').value = PLAN.budget;
+  E('s-romi').value   = PLAN.romi;
+  E('s-avg').value    = PLAN.avg_check;
+  E('s-conv').value   = PLAN.conv;
+  E('s-qpct').value   = PLAN.qpct;
+  E('s-rate').value   = PLAN.rate;
+  updateAutoCalc();
+  render(DEMO_PERIODS['apr2026']);
+};
+</script>
+</body>
+</html>
